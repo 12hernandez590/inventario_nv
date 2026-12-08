@@ -12,12 +12,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $nombre = $_POST['nombre'] ?? '';
 $marca = $_POST['marca'] ?? '';
 $cantidad = $_POST['cantidad'] ?? '';
+$precio = $_POST['precio'] ?? '';
 
 // Comprobar que los datos tengan el tipo esperado
 if (
     !is_string($nombre) ||
     !is_string($marca) ||
-    !is_string($cantidad)
+    !is_string($cantidad) ||
+    !is_string($precio)
 ) {
     header('Location: index.php?estado=incompleto');
     exit;
@@ -27,9 +29,15 @@ if (
 $nombre = trim($nombre);
 $marca = trim($marca);
 $cantidad = trim($cantidad);
+$precio = trim($precio);
 
 // Verificar campos vacíos
-if ($nombre === '' || $marca === '' || $cantidad === '') {
+if (
+    $nombre === '' ||
+    $marca === '' ||
+    $cantidad === '' ||
+    $precio === ''
+) {
     header('Location: index.php?estado=incompleto');
     exit;
 }
@@ -52,16 +60,26 @@ if (!validarCantidadProducto($cantidad)) {
     exit;
 }
 
+// Validar el precio: máximo 8 enteros y 2 decimales
+if (
+    !preg_match('/^\d{1,8}(\.\d{1,2})?$/', $precio) ||
+    (float) $precio <= 0
+) {
+    header('Location: index.php?estado=precio_invalido');
+    exit;
+}
+
 // Guardar en la base de datos
 $sentencia = $conexion->prepare(
-    'INSERT INTO productos (nombre, marca, cantidad)
-     VALUES (:nombre, :marca, :cantidad)'
+    'INSERT INTO productos (nombre, marca, cantidad, precio)
+     VALUES (:nombre, :marca, :cantidad, :precio)'
 );
 
 $sentencia->execute([
     'nombre' => $nombre,
     'marca' => $marca,
-    'cantidad' => (int) $cantidad
+    'cantidad' => (int) $cantidad,
+    'precio' => $precio
 ]);
 
 // Regresar al formulario

@@ -77,6 +77,39 @@ jobs:
       - name: Descargar codigo
         uses: actions/checkout@v4
 
+      - name: Crear conexion privada del hosting
+        env:
+          DB_HOST_HOSTING: ${{ secrets.DB_HOST }}
+          DB_NAME_HOSTING: ${{ secrets.DB_NAME }}
+          DB_USER_HOSTING: ${{ secrets.DB_USER }}
+          DB_PASSWORD_HOSTING: ${{ secrets.DB_PASSWORD }}
+        run: |
+          cat > conexion_hosting.php <<'PHP'
+          <?php
+
+          $servidor = getenv('DB_HOST_HOSTING');
+          $baseDatos = getenv('DB_NAME_HOSTING');
+          $usuario = getenv('DB_USER_HOSTING');
+          $contrasena = getenv('DB_PASSWORD_HOSTING');
+
+          try {
+              $conexion = new PDO(
+                  "mysql:host=$servidor;dbname=$baseDatos;charset=utf8mb4",
+                  $usuario,
+                  $contrasena
+              );
+
+              $conexion->setAttribute(
+                  PDO::ATTR_ERRMODE,
+                  PDO::ERRMODE_EXCEPTION
+              );
+          } catch (PDOException $error) {
+              error_log('Error de conexion con la base de datos.');
+              http_response_code(500);
+              exit('No fue posible conectar con la base de datos.');
+          }
+          PHP
+
       - name: Enviar archivos al hosting
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
