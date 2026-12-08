@@ -1,19 +1,25 @@
 <?php
 require_once __DIR__ . '/config/conexion.php';
+ 
+try {
+    $consulta = $conexion->query(
+        'SELECT
+            id,
+            nombre,
+            marca,
+            cantidad,
+            precio,
+            fecharegistro
+        FROM productos
+        ORDER BY id ASC'
+    );
 
-$consulta = $conexion->query(
-    'SELECT
-        id,
-        nombre,
-        marca,
-        cantidad,
-        precio,
-        fecharegistro
-    FROM productos
-    ORDER BY id ASC'
-);
-
-$productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+    $productos = $consulta->fetchAll(PDO::FETCH_ASSOC);
+} catch (PDOException $error) {
+    http_response_code(500);
+    error_log('Error al consultar productos: ' . $error->getMessage());
+    exit('No fue posible cargar el inventario.');
+}
 
 $estado = $_GET['estado'] ?? '';
 
