@@ -84,26 +84,31 @@ jobs:
           DB_USER_HOSTING: ${{ secrets.DB_USER }}
           DB_PASSWORD_HOSTING: ${{ secrets.DB_PASSWORD }}
         run: |
-          cat > conexion_hosting.php <<'PHP'
+          HOST_B64=$(printf '%s' "$DB_HOST_HOSTING" | base64 -w 0)
+          NAME_B64=$(printf '%s' "$DB_NAME_HOSTING" | base64 -w 0)
+          USER_B64=$(printf '%s' "$DB_USER_HOSTING" | base64 -w 0)
+          PASS_B64=$(printf '%s' "$DB_PASSWORD_HOSTING" | base64 -w 0)
+
+          cat > conexion_hosting.php <<PHP
           <?php
 
-          $servidor = getenv('DB_HOST_HOSTING');
-          $baseDatos = getenv('DB_NAME_HOSTING');
-          $usuario = getenv('DB_USER_HOSTING');
-          $contrasena = getenv('DB_PASSWORD_HOSTING');
+          \$servidor = base64_decode('$HOST_B64');
+          \$baseDatos = base64_decode('$NAME_B64');
+          \$usuario = base64_decode('$USER_B64');
+          \$contrasena = base64_decode('$PASS_B64');
 
           try {
-              $conexion = new PDO(
-                  "mysql:host=$servidor;dbname=$baseDatos;charset=utf8mb4",
-                  $usuario,
-                  $contrasena
+              \$conexion = new PDO(
+                  "mysql:host=\$servidor;dbname=\$baseDatos;charset=utf8mb4",
+                  \$usuario,
+                  \$contrasena
               );
 
-              $conexion->setAttribute(
+              \$conexion->setAttribute(
                   PDO::ATTR_ERRMODE,
                   PDO::ERRMODE_EXCEPTION
               );
-          } catch (PDOException $error) {
+          } catch (PDOException \$error) {
               error_log('Error de conexion con la base de datos.');
               http_response_code(500);
               exit('No fue posible conectar con la base de datos.');
