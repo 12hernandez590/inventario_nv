@@ -34,3 +34,8 @@ Si la base de datos ya fue creada antes de agregar el campo de precio, ejecuta
 `migracion_precio.sql` una sola vez sobre la base `inventario`. Los productos
 existentes conservarán sus datos y recibirán un precio inicial de `0.00`.
 Las instalaciones nuevas ya incluyen la columna `precio` en `base_datos.sql`.
+
+Si la base de datos ya existía antes de agregar el campo de marca, ejecuta
+`migracion_marca.sql` una sola vez desde phpMyAdmin. Los productos existentes
+recibirán la marca `Sin marca`. Las instalaciones nuevas ya incluyen la columna
+`marca` en `base_datos.sql`.
