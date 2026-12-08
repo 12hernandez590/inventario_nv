@@ -1,4 +1,5 @@
 name: Pruebas automatizadas - Inventario
+
 on:
   push:
   pull_request:
@@ -65,3 +66,30 @@ jobs:
 
       - name: Ejecutar pruebas de integracion
         run: php tests/test_integracion_productos.php
+
+  despliegue:
+    name: Publicar inventario en InfinityFree
+    runs-on: ubuntu-latest
+    needs: pruebas
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Enviar archivos al hosting
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          local-dir: ./
+          server-dir: /htdocs/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.github/**
+            **/tests/**
+            **/.env*
