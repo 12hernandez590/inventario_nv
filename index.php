@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/config/conexion.php';
- 
+
 try {
     $consulta = $conexion->query(
         'SELECT
@@ -31,12 +31,9 @@ $estado = $_GET['estado'] ?? '';
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>INVENTARIO</title>
+    <title>Sistema de Inventario</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,7 +56,7 @@ $estado = $_GET['estado'] ?? '';
             <h1>INVENTARIO</h1>
 
             <p>
-                Registro y consulta de productos
+                Registro y consulta de productos - Despliegue automático
             </p>
 
         </div>
