@@ -19,6 +19,7 @@ $precio = $_POST['precio'] ?? '';
 if (
     !is_string($nombre) ||
     !is_string($marca) ||
+    !is_string($categoria) ||
     !is_string($cantidad) ||
     !is_string($precio)
 ) {
@@ -53,6 +54,12 @@ if (!validarNombreProducto($nombre)) {
 // Validar la marca del producto
 if (!validarMarcaProducto($marca)) {
     header('Location: index.php?estado=marca_invalida');
+    exit;
+}
+
+// Validar la categoría (es opcional, con un máximo de 50 caracteres)
+if (!validarCategoriaProducto($categoria)) {
+    header('Location: index.php?estado=categoria_invalida');
     exit;
 }
 

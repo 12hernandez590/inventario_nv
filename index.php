@@ -135,6 +135,12 @@ $estado = $_GET['estado'] ?? '';
                 </div>
             <?php endif; ?>
 
+            <?php if ($estado === 'categoria_invalida'): ?>
+                <div class="mensaje error">
+                    La categoría puede tener máximo 50 caracteres.
+                </div>
+            <?php endif; ?>
+
 
             <form action="guardar.php" method="POST">
 
@@ -180,6 +186,7 @@ $estado = $_GET['estado'] ?? '';
                         type="text"
                         id="categoria"
                         name="categoria"
+                        maxlength="50"
                         placeholder="Ejemplo: Bebidas"
                     >
                 </div>

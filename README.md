@@ -43,3 +43,18 @@ recibirán la marca `Sin marca`. Las instalaciones nuevas ya incluyen la columna
 Si la base de datos ya existía antes de agregar el campo de categoría, ejecuta
 `migracion_categoria.sql` una sola vez desde phpMyAdmin. Las instalaciones nuevas
 ya incluyen la columna `categoria` en `base_datos.sql`.
+
+La categoría es opcional y admite hasta 50 caracteres. Desde la carpeta del
+proyecto, ejecuta las pruebas unitarias con:
+
+```powershell
+php tests\test_validaciones.php
+```
+
+Las pruebas de integración requieren una base de pruebas configurada con
+`DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD`. Crea en ella la tabla definida
+en `tests\crear_base_pruebas.sql` y ejecuta:
+
+```powershell
+php tests\test_integracion_productos.php
+```
