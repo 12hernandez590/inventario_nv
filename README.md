@@ -2,7 +2,7 @@
 
 ## 1. ¿Qué hace el proyecto?
 
-- Agregar nuevos productos con nombre, cantidad y precio.
+- Agregar nuevos productos con nombre, marca, categoría, cantidad y precio.
 - Corregir el precio de productos registrados.
 - Corregir el nombre de productos registrados.
 - Ver el listado de productos registrados.
@@ -39,3 +39,7 @@ Si la base de datos ya existía antes de agregar el campo de marca, ejecuta
 `migracion_marca.sql` una sola vez desde phpMyAdmin. Los productos existentes
 recibirán la marca `Sin marca`. Las instalaciones nuevas ya incluyen la columna
 `marca` en `base_datos.sql`.
+
+Si la base de datos ya existía antes de agregar el campo de categoría, ejecuta
+`migracion_categoria.sql` una sola vez desde phpMyAdmin. Las instalaciones nuevas
+ya incluyen la columna `categoria` en `base_datos.sql`.

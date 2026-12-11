@@ -7,6 +7,7 @@ try {
             id,
             nombre,
             marca,
+            categoria,
             cantidad,
             precio,
             fecharegistro
@@ -71,7 +72,7 @@ $estado = $_GET['estado'] ?? '';
             <h2>Registrar producto</h2>
 
             <p class="descripcion">
-                Escriba el nombre, la marca, la cantidad y el precio del producto.
+                Escriba el nombre, la marca, la categoría, la cantidad y el precio del producto.
             </p>
 
             <?php if ($estado === 'guardado'): ?>
@@ -171,6 +172,19 @@ $estado = $_GET['estado'] ?? '';
                 </div>
 
                 <div class="campo">
+                    <label for="categoria">
+                        Categoría
+                    </label>
+
+                    <input
+                        type="text"
+                        id="categoria"
+                        name="categoria"
+                        placeholder="Ejemplo: Bebidas"
+                    >
+                </div>
+
+                <div class="campo">
                     <label for="cantidad">
                         Cantidad
                     </label>
@@ -239,7 +253,7 @@ $estado = $_GET['estado'] ?? '';
                     id="buscar-producto"
                     class="buscador"
                     type="text"
-                    placeholder="Busca por nombre, marca, ID, cantidad, estado o fecha..."
+                    placeholder="Busca por nombre, marca, categoría, ID, cantidad, estado o fecha..."
                     aria-label="Buscar productos"
                 >
 
@@ -262,6 +276,7 @@ $estado = $_GET['estado'] ?? '';
                             <th>ID</th>
                             <th>Producto</th>
                             <th>Marca</th>
+                            <th>Categoría</th>
                             <th>Cantidad</th>
                             <th>Precio</th>
                             <th>Estado</th>
@@ -275,7 +290,7 @@ $estado = $_GET['estado'] ?? '';
                         <?php if (count($productos) === 0): ?>
 
                             <tr>
-                                <td colspan="7" class="sin-registros">
+                                <td colspan="8" class="sin-registros">
                                     No hay productos registrados.
                                 </td>
                             </tr>
@@ -300,6 +315,7 @@ $estado = $_GET['estado'] ?? '';
                                     $producto['id'] . ' ' .
                                     $producto['nombre'] . ' ' .
                                     $producto['marca'] . ' ' .
+                                    $producto['categoria'] . ' ' .
                                     $producto['cantidad'] . ' ' .
                                     $estadoLabel . ' ' .
                                     $producto['fecharegistro']
@@ -342,6 +358,20 @@ $estado = $_GET['estado'] ?? '';
                                     <?php
                                     echo htmlspecialchars(
                                         $producto['marca'],
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    );
+                                    ?>
+
+                                </td>
+
+                                <!-- CATEGORÍA DEL PRODUCTO -->
+
+                                <td>
+
+                                    <?php
+                                    echo htmlspecialchars(
+                                        $producto['categoria'],
                                         ENT_QUOTES,
                                         'UTF-8'
                                     );
