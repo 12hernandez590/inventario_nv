@@ -11,6 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Obtener los datos del formulario
 $nombre = $_POST['nombre'] ?? '';
 $marca = $_POST['marca'] ?? '';
+$categoria = $_POST['categoria'] ?? '';
 $cantidad = $_POST['cantidad'] ?? '';
 $precio = $_POST['precio'] ?? '';
 
@@ -28,6 +29,7 @@ if (
 // Eliminar espacios innecesarios
 $nombre = trim($nombre);
 $marca = trim($marca);
+$categoria = trim($categoria);
 $cantidad = trim($cantidad);
 $precio = trim($precio);
 
@@ -71,13 +73,14 @@ if (
 
 // Guardar en la base de datos
 $sentencia = $conexion->prepare(
-    'INSERT INTO productos (nombre, marca, cantidad, precio)
-     VALUES (:nombre, :marca, :cantidad, :precio)'
+    'INSERT INTO productos (nombre, marca, categoria, cantidad, precio)
+     VALUES (:nombre, :marca, :categoria, :cantidad, :precio)'
 );
 
 $sentencia->execute([
     'nombre' => $nombre,
     'marca' => $marca,
+    'categoria' => $categoria,
     'cantidad' => (int) $cantidad,
     'precio' => $precio
 ]);
