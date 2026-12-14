@@ -23,23 +23,14 @@ $casosCantidad = [
     ["cantidad decimal", "2.5", false]
 ];
 
-// CINCO PRUEBAS UNITARIAS PARA LA MARCA
-$casosMarca = [
-    ["marca válida: Samsung", "Samsung", true],
-    ["marca de un carácter", "A", false],
-    ["marca vacía", "", false],
-    ["marca con 25 caracteres", "1234567890123456789012345", true],
-    ["marca con espacios al inicio y final", "  Sony  ", true]
-];
-
-// CATEGORÍA ES OPCIONAL Y ADMITE HASTA 50 CARACTERES
-$casosCategoria = [
-    ["categoría válida: Bebidas", "Bebidas", true],
-    ["categoría vacía", "", true],
-    ["categoría con espacios", "  ", true],
-    ["categoría con espacios al inicio y final", "  Limpieza  ", true],
-    ["categoría con 50 caracteres", str_repeat("a", 50), true],
-    ["categoría con 51 caracteres", str_repeat("a", 51), false]
+// PRUEBAS PARA EL SKU DEL PRODUCTO
+$casosSku = [
+    ["SKU válido: CAF-001", "CAF-001", true],
+    ["SKU corto", "AB", false],
+    ["SKU vacío", "", false],
+    ["SKU con 30 caracteres", "123456789012345678901234567890", true],
+    ["SKU con espacios", "CAF 001", false],
+    ["SKU con caracteres especiales", "CAF@001", false]
 ];
 
 $correctas = 0;
@@ -70,16 +61,10 @@ ejecutarPruebas($casosNombre, 'validarNombreProducto');
 echo "\n----- PRUEBAS DE CANTIDAD -----\n";
 ejecutarPruebas($casosCantidad, 'validarCantidadProducto');
 
-echo "\n----- PRUEBAS DE MARCA -----\n";
-ejecutarPruebas($casosMarca, 'validarMarcaProducto');
+echo "\n----- PRUEBAS DE SKU -----\n";
+ejecutarPruebas($casosSku, 'validarSkuProducto');
 
-echo "\n----- PRUEBAS DE CATEGORÍA -----\n";
-ejecutarPruebas($casosCategoria, 'validarCategoriaProducto');
-
-$total = count($casosNombre)
-    + count($casosCantidad)
-    + count($casosMarca)
-    + count($casosCategoria);
+$total = count($casosNombre) + count($casosCantidad) + count($casosSku);
 
 echo "\n------- RESUMEN -------\n";
 echo "Total: $total\n";

@@ -21,15 +21,9 @@ function validarCantidadProducto($cantidad): bool
     ) !== false;
 }
 
-function validarMarcaProducto(string $marca): bool
+function validarSkuProducto(string $sku): bool
 {
-    $marca = trim($marca);
+    $sku = trim($sku);
 
-    return mb_strlen($marca, 'UTF-8') >= 2
-        && mb_strlen($marca, 'UTF-8') <= 25;
-}
-
-function validarCategoriaProducto(string $categoria): bool
-{
-    return mb_strlen(trim($categoria), 'UTF-8') <= 50;
+    return preg_match('/^[A-Za-z0-9-]{3,30}$/', $sku) === 1;
 }

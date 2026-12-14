@@ -25,12 +25,12 @@ DROP TABLE IF EXISTS `productos`;
 CREATE TABLE `productos` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `nombre` varchar(60) NOT NULL,
-  `marca` varchar(25) NOT NULL DEFAULT 'Sin marca',
-  `categoria` varchar(50) NOT NULL DEFAULT '',
+  `sku` varchar(30) NOT NULL,
   `cantidad` int(11) NOT NULL,
   `precio` decimal(10,2) NOT NULL DEFAULT 0.00,
   `fecharegistro` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `productos_sku_unique` (`sku`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -40,7 +40,7 @@ CREATE TABLE `productos` (
 
 LOCK TABLES `productos` WRITE;
 /*!40000 ALTER TABLE `productos` DISABLE KEYS */;
-INSERT INTO `productos` (`id`, `nombre`, `cantidad`, `precio`, `fecharegistro`) VALUES (1,'Refresco',10,0.00,'2026-09-13 04:12:33'),(2,'galletas',20,0.00,'2026-09-13 04:12:33'),(3,'cereal',5,0.00,'2026-09-13 04:12:33');
+INSERT INTO `productos` (`id`, `nombre`, `sku`, `cantidad`, `precio`, `fecharegistro`) VALUES (1,'Refresco','REF-001',10,0.00,'2026-09-13 04:12:33'),(2,'galletas','GAL-002',20,0.00,'2026-09-13 04:12:33'),(3,'cereal','CER-003',5,0.00,'2026-09-13 04:12:33');
 /*!40000 ALTER TABLE `productos` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

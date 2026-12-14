@@ -21,27 +21,17 @@ try {
     echo PHP_EOL . "=== PRUEBA I1: DATO VALIDO ===" . PHP_EOL;
 
     $nombre = 'Prueba';
-    $marca = 'Logitech';
-    $categoria = 'Accesorios';
+    $sku = 'PRU-001';
     $cantidad = 5;
 
-    if (!validarMarcaProducto($marca)) {
-        throw new Exception('La marca válida fue rechazada.');
-    }
-
-    if (!validarCategoriaProducto($categoria)) {
-        throw new Exception('La categoría válida fue rechazada.');
-    }
-
     $consulta = $conexion->prepare(
-        'INSERT INTO productos (nombre, marca, categoria, cantidad)
-         VALUES (:nombre, :marca, :categoria, :cantidad)'
+        'INSERT INTO productos (nombre, sku, cantidad)
+         VALUES (:nombre, :sku, :cantidad)'
     );
 
     $consulta->execute([
         'nombre' => $nombre,
-        'marca' => $marca,
-        'categoria' => $categoria,
+        'sku' => $sku,
         'cantidad' => $cantidad
     ]);
 
@@ -50,7 +40,7 @@ try {
     echo "Correcto: inserción realizada. ID: $id" . PHP_EOL;
 
     $consulta = $conexion->prepare(
-        'SELECT nombre, marca, categoria, cantidad
+        'SELECT nombre, sku, cantidad
          FROM productos
          WHERE id = :id'
     );
@@ -62,8 +52,7 @@ try {
     if (
         $producto !== false
         && $producto['nombre'] === $nombre
-        && $producto['marca'] === $marca
-        && $producto['categoria'] === $categoria
+        && $producto['sku'] === $sku
         && (int) $producto['cantidad'] === $cantidad
     ) {
         echo "CORRECTO: producto recuperado con los datos esperados."
@@ -73,35 +62,33 @@ try {
         $codigoSalida = 1;
     }
 
-    // =============================================
-    // I2: RECHAZAR CATEGORÍA INVÁLIDA SIN INSERTAR
-    // =============================================
+    // =====================================
+    // I2: RECHAZAR DATO INVÁLIDO
+    // =====================================
 
-    echo PHP_EOL . "=== PRUEBA I2: CATEGORIA INVALIDA ===" . PHP_EOL;
+    echo PHP_EOL . "=== PRUEBA I2: DATO INVALIDO ===" . PHP_EOL;
 
-    $categoriaInvalida = str_repeat('a', 51);
     $cantidadAntes = (int) $conexion
         ->query('SELECT COUNT(*) FROM productos')
         ->fetchColumn();
 
-    if (validarCategoriaProducto($categoriaInvalida)) {
-        $consulta = $conexion->prepare(
-            'INSERT INTO productos (nombre, marca, categoria, cantidad)
-             VALUES (:nombre, :marca, :categoria, :cantidad)'
-        );
+    $cantidadInvalida = 0;
+    $consulta = $conexion->prepare(
+        'INSERT INTO productos (nombre, sku, cantidad)
+         VALUES (:nombre, :sku, :cantidad)'
+    );
 
+    if (!validarCantidadProducto($cantidadInvalida)) {
+        echo "CORRECTO: la cantidad '$cantidadInvalida' fue rechazada."
+            . PHP_EOL;
+    } else {
         $consulta->execute([
             'nombre' => 'Producto inválido',
-            'marca' => 'Marca',
-            'categoria' => $categoriaInvalida,
-            'cantidad' => 5
+            'sku' => 'INV-001',
+            'cantidad' => $cantidadInvalida
         ]);
-
-        echo "ERROR: la categoría inválida fue aceptada." . PHP_EOL;
+        echo "ERROR: la cantidad inválida fue aceptada." . PHP_EOL;
         $codigoSalida = 1;
-    } else {
-        echo "CORRECTO: la categoría de 51 caracteres fue rechazada."
-            . PHP_EOL;
     }
 
     $cantidadDespues = (int) $conexion
@@ -117,35 +104,30 @@ try {
     }
 
     // =====================================
-    // I3: RECHAZAR DATO INVÁLIDO
+    // I3: RECHAZAR SKU DUPLICADO
     // =====================================
 
-    echo PHP_EOL . "=== PRUEBA I3: DATO INVALIDO ===" . PHP_EOL;
-
-    $marcaInvalida = 'A';
+    echo PHP_EOL . "=== PRUEBA I3: SKU DUPLICADO ===" . PHP_EOL;
 
     $cantidadAntes = (int) $conexion
         ->query('SELECT COUNT(*) FROM productos')
         ->fetchColumn();
 
-    if (validarMarcaProducto($marcaInvalida)) {
+    try {
         $consulta = $conexion->prepare(
-            'INSERT INTO productos (nombre, marca, cantidad)
-             VALUES (:nombre, :marca, :cantidad)'
+            'INSERT INTO productos (nombre, sku, cantidad)
+             VALUES (:nombre, :sku, :cantidad)'
         );
-
         $consulta->execute([
-            'nombre' => 'Producto inválido',
-            'marca' => $marcaInvalida,
+            'nombre' => 'Producto duplicado',
+            'sku' => 'PRU-001',
             'cantidad' => 5
         ]);
 
-        echo "ERROR: la marca inválida fue aceptada." . PHP_EOL;
+        echo "ERROR: el SKU duplicado fue aceptado." . PHP_EOL;
         $codigoSalida = 1;
-
-    } else {
-        echo "CORRECTO: la marca '$marcaInvalida' fue rechazada."
-            . PHP_EOL;
+    } catch (PDOException $error) {
+        echo "CORRECTO: el SKU duplicado fue rechazado." . PHP_EOL;
     }
 
     $cantidadDespues = (int) $conexion

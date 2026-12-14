@@ -1,13 +1,12 @@
 <?php
 require_once __DIR__ . '/config/conexion.php';
-
+ 
 try {
     $consulta = $conexion->query(
         'SELECT
             id,
             nombre,
-            marca,
-            categoria,
+            sku,
             cantidad,
             precio,
             fecharegistro
@@ -32,9 +31,12 @@ $estado = $_GET['estado'] ?? '';
 <head>
     <meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title>Sistema de Inventario</title>
+    <title>INVENTARIO</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +59,7 @@ $estado = $_GET['estado'] ?? '';
             <h1>INVENTARIO</h1>
 
             <p>
-                Registro y consulta de productos - Despliegue automático
+                Registro y consulta de productos
             </p>
 
         </div>
@@ -72,7 +74,7 @@ $estado = $_GET['estado'] ?? '';
             <h2>Registrar producto</h2>
 
             <p class="descripcion">
-                Escriba el nombre, la marca, la categoría, la cantidad y el precio del producto.
+                Escriba el nombre, el SKU, la cantidad y el precio del producto.
             </p>
 
             <?php if ($estado === 'guardado'): ?>
@@ -129,18 +131,17 @@ $estado = $_GET['estado'] ?? '';
                 </div>
             <?php endif; ?>
 
-            <?php if ($estado === 'marca_invalida'): ?>
+            <?php if ($estado === 'sku_invalido'): ?>
                 <div class="mensaje error">
-                    La marca debe tener entre 2 y 25 caracteres.
+                    El SKU debe tener entre 3 y 30 caracteres alfanuméricos o guiones.
                 </div>
             <?php endif; ?>
 
-            <?php if ($estado === 'categoria_invalida'): ?>
+            <?php if ($estado === 'sku_duplicado'): ?>
                 <div class="mensaje error">
-                    La categoría puede tener máximo 50 caracteres.
+                    Ya existe un producto con ese SKU.
                 </div>
             <?php endif; ?>
-
 
             <form action="guardar.php" method="POST">
 
@@ -159,38 +160,6 @@ $estado = $_GET['estado'] ?? '';
                     >
                 </div>
 
-                <!-- NUEVO CAMPO MARCA -->
-
-                <div class="campo">
-                    <label for="marca">
-                        Marca del producto
-                    </label>
-
-                    <input
-                        type="text"
-                        id="marca"
-                        name="marca"
-                        minlength="2"
-                        maxlength="25"
-                        placeholder="Ejemplo: Samsung"
-                        required
-                    >
-                </div>
-
-                <div class="campo">
-                    <label for="categoria">
-                        Categoría
-                    </label>
-
-                    <input
-                        type="text"
-                        id="categoria"
-                        name="categoria"
-                        maxlength="50"
-                        placeholder="Ejemplo: Bebidas"
-                    >
-                </div>
-
                 <div class="campo">
                     <label for="cantidad">
                         Cantidad
@@ -201,6 +170,23 @@ $estado = $_GET['estado'] ?? '';
                         id="cantidad"
                         name="cantidad"
                         placeholder="Ejemplo: 10"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="sku">
+                        Código SKU
+                    </label>
+
+                    <input
+                        type="text"
+                        id="sku"
+                        name="sku"
+                        minlength="3"
+                        maxlength="30"
+                        pattern="[A-Za-z0-9-]{3,30}"
+                        placeholder="Ejemplo: CAF-001"
                         required
                     >
                 </div>
@@ -260,7 +246,7 @@ $estado = $_GET['estado'] ?? '';
                     id="buscar-producto"
                     class="buscador"
                     type="text"
-                    placeholder="Busca por nombre, marca, categoría, ID, cantidad, estado o fecha..."
+                    placeholder="Busca por nombre, SKU, ID, cantidad, estado o fecha..."
                     aria-label="Buscar productos"
                 >
 
@@ -282,8 +268,7 @@ $estado = $_GET['estado'] ?? '';
                         <tr>
                             <th>ID</th>
                             <th>Producto</th>
-                            <th>Marca</th>
-                            <th>Categoría</th>
+                            <th>SKU</th>
                             <th>Cantidad</th>
                             <th>Precio</th>
                             <th>Estado</th>
@@ -297,7 +282,7 @@ $estado = $_GET['estado'] ?? '';
                         <?php if (count($productos) === 0): ?>
 
                             <tr>
-                                <td colspan="8" class="sin-registros">
+                                <td colspan="7" class="sin-registros">
                                     No hay productos registrados.
                                 </td>
                             </tr>
@@ -321,8 +306,7 @@ $estado = $_GET['estado'] ?? '';
                                 trim(
                                     $producto['id'] . ' ' .
                                     $producto['nombre'] . ' ' .
-                                    $producto['marca'] . ' ' .
-                                    $producto['categoria'] . ' ' .
+                                    $producto['sku'] . ' ' .
                                     $producto['cantidad'] . ' ' .
                                     $estadoLabel . ' ' .
                                     $producto['fecharegistro']
@@ -357,33 +341,16 @@ $estado = $_GET['estado'] ?? '';
 
                                 </td>
 
-
-                                <!-- MARCA DEL PRODUCTO -->
+                                <!-- SKU -->
 
                                 <td>
-
                                     <?php
                                     echo htmlspecialchars(
-                                        $producto['marca'],
+                                        $producto['sku'],
                                         ENT_QUOTES,
                                         'UTF-8'
                                     );
                                     ?>
-
-                                </td>
-
-                                <!-- CATEGORÍA DEL PRODUCTO -->
-
-                                <td>
-
-                                    <?php
-                                    echo htmlspecialchars(
-                                        $producto['categoria'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    );
-                                    ?>
-
                                 </td>
 
                                 <!-- CANTIDAD -->
