@@ -82,7 +82,11 @@ $estado = $_GET['estado'] ?? '';
             <h2>Registrar producto</h2>
 
             <p class="descripcion">
-                Escriba el nombre, el SKU, la cantidad y el precio del producto.
+                <?php if ($tieneSku): ?>
+                    Escriba el nombre, el SKU, la cantidad y el precio del producto.
+                <?php else: ?>
+                    Escriba el nombre, la cantidad y el precio del producto.
+                <?php endif; ?>
             </p>
 
             <?php if ($estado === 'guardado'): ?>
@@ -256,7 +260,9 @@ $estado = $_GET['estado'] ?? '';
                     id="buscar-producto"
                     class="buscador"
                     type="text"
-                    placeholder="Busca por nombre, SKU, ID, cantidad, estado o fecha..."
+                    placeholder="<?php echo $tieneSku
+                        ? 'Busca por nombre, SKU, ID, cantidad, estado o fecha...'
+                        : 'Busca por nombre, ID, cantidad, estado o fecha...'; ?>"
                     aria-label="Buscar productos"
                 >
 
