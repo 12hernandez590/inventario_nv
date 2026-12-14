@@ -6,11 +6,46 @@ $codigoSalida = 0;
 try {
     require __DIR__ . '/conexion_pruebas.php';
     require_once __DIR__ . '/../src/validaciones.php';
+    require_once __DIR__ . '/../src/migraciones.php';
 
     echo "Conectado correctamente." . PHP_EOL;
     echo "Base utilizada: "
         . $conexion->query('SELECT DATABASE()')->fetchColumn()
         . PHP_EOL;
+
+    $columnasAntes = $conexion
+        ->query('SHOW COLUMNS FROM productos')
+        ->fetchAll(PDO::FETCH_COLUMN);
+
+    $idProductoAntiguo = null;
+    if (!in_array('sku', $columnasAntes, true)) {
+        $conexion->exec(
+            "INSERT INTO productos (nombre, cantidad)
+             VALUES ('Producto antiguo', 1)"
+        );
+        $idProductoAntiguo = $conexion->lastInsertId();
+    }
+
+    asegurarSkuProductos($conexion);
+
+    if ($idProductoAntiguo !== null) {
+        $consultaAntiguo = $conexion->prepare(
+            'SELECT sku FROM productos WHERE id = :id'
+        );
+        $consultaAntiguo->execute(['id' => $idProductoAntiguo]);
+        $skuAntiguo = $consultaAntiguo->fetchColumn();
+        $skuEsperado = 'SKU-' . str_pad($idProductoAntiguo, 6, '0', STR_PAD_LEFT);
+
+        if ($skuAntiguo !== $skuEsperado) {
+            throw new Exception('El producto antiguo no recibió su SKU.');
+        }
+
+        $eliminarAntiguo = $conexion->prepare(
+            'DELETE FROM productos WHERE id = :id'
+        );
+        $eliminarAntiguo->execute(['id' => $idProductoAntiguo]);
+        echo "CORRECTO: el producto anterior recibió un SKU." . PHP_EOL;
+    }
 
     $conexion->beginTransaction();
 

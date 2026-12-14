@@ -1,12 +1,23 @@
 <?php
 require_once __DIR__ . '/config/conexion.php';
+require_once __DIR__ . '/src/migraciones.php';
  
+$errorMigracionSku = false;
+
+try {
+    asegurarSkuProductos($conexion);
+} catch (Throwable $error) {
+    error_log('No fue posible activar SKU: ' . $error->getMessage());
+    $errorMigracionSku = true;
+}
+
 try {
     $columnas = $conexion
         ->query('SHOW COLUMNS FROM productos')
         ->fetchAll(PDO::FETCH_COLUMN);
 
-    $tieneSku = in_array('sku', $columnas, true);
+    $tieneSku = !$errorMigracionSku
+        && in_array('sku', $columnas, true);
 
     $skuSelect = $tieneSku ? 'sku,' : '';
 
@@ -89,6 +100,12 @@ $estado = $_GET['estado'] ?? '';
                 <?php endif; ?>
             </p>
 
+            <?php if ($errorMigracionSku): ?>
+                <div class="mensaje error">
+                    No se pudo activar el SKU. Contacte al administrador del sitio.
+                </div>
+            <?php endif; ?>
+
             <?php if ($estado === 'guardado'): ?>
                 <div class="mensaje correcto">
                     Producto registrado correctamente.
@@ -152,6 +169,12 @@ $estado = $_GET['estado'] ?? '';
             <?php if ($estado === 'sku_duplicado'): ?>
                 <div class="mensaje error">
                     Ya existe un producto con ese SKU.
+                </div>
+            <?php endif; ?>
+
+            <?php if ($estado === 'sku_migracion_error'): ?>
+                <div class="mensaje error">
+                    No se pudo activar el SKU. Inténtelo más tarde.
                 </div>
             <?php endif; ?>
 

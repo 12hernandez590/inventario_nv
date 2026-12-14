@@ -121,16 +121,6 @@ jobs:
           }
           PHP
 
-      - name: Preparar migracion SKU de un solo uso
-        id: migracion_sku
-        run: |
-          TOKEN=$(openssl rand -hex 32)
-          echo "::add-mask::$TOKEN"
-          echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
-          sed "s/__MIGRATION_TOKEN__/${TOKEN}/" \
-            .github/scripts/migrate_sku_once.php.tpl \
-            > migrate_sku_once.php
-
       - name: Enviar archivos al hosting
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
@@ -147,14 +137,3 @@ jobs:
             **/.github/**
             **/tests/**
             **/.env*
-
-      - name: Aplicar migracion SKU en InfinityFree
-        env:
-          MIGRATION_TOKEN: ${{ steps.migracion_sku.outputs.token }}
-        run: |
-          RESPUESTA=$(curl --fail --silent --show-error \
-            --request POST \
-            --data-urlencode "token=$MIGRATION_TOKEN" \
-            https://inventarionv.wuaze.com/migrate_sku_once.php)
-          echo "$RESPUESTA"
-          test "$RESPUESTA" = "SKU agregado correctamente a los productos."

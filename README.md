@@ -37,5 +37,5 @@ Las instalaciones nuevas ya incluyen la columna `precio` en `base_datos.sql`.
 
 ## 6. Agregar SKU a una base existente
 
-Ejecuta `migracion_sku.sql` una sola vez sobre la base `inventario`.
-Los productos existentes recibirán códigos como `SKU-000001`.
+Al abrir el inventario, la aplicación agrega automáticamente el campo SKU a
+bases existentes. Los productos anteriores reciben códigos como `SKU-000001`.

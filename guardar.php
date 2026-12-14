@@ -6,6 +6,7 @@ $inicioSolicitud = microtime(true);
 
 require_once __DIR__ . '/config/conexion.php';
 require_once __DIR__ . '/src/validaciones.php';
+require_once __DIR__ . '/src/migraciones.php';
 
 function registrarEtapa(
     string $id,
@@ -73,18 +74,20 @@ if (!validarNombreProducto($nombre)) {
     exit;
 }
 
-// Validar el codigo SKU solo si la columna existe
-$columnas = $conexion
-    ->query('SHOW COLUMNS FROM productos')
-    ->fetchAll(PDO::FETCH_COLUMN);
-$tieneSku = in_array('sku', $columnas, true);
+try {
+    asegurarSkuProductos($conexion);
+} catch (Throwable $error) {
+    error_log('No fue posible activar SKU: ' . $error->getMessage());
+    header('Location: index.php?estado=sku_migracion_error');
+    exit;
+}
 
-if ($tieneSku && $sku === '') {
+if ($sku === '') {
     header('Location: index.php?estado=incompleto');
     exit;
 }
 
-if ($tieneSku && !validarSkuProducto($sku)) {
+if (!validarSkuProducto($sku)) {
     header('Location: index.php?estado=sku_invalido');
     exit;
 }
@@ -118,28 +121,20 @@ if (
 registrarEtapa($idSolicitud, 'validacion_correcta', $inicioSolicitud);
 
 // Guardar en la base de datos
-$ifTieneSku = $tieneSku
-    ? 'INSERT INTO productos (nombre, sku, cantidad, precio)
-       VALUES (:nombre, :sku, :cantidad, :precio)'
-    : 'INSERT INTO productos (nombre, cantidad, precio)
-       VALUES (:nombre, :cantidad, :precio)';
-
-$sentencia = $conexion->prepare($ifTieneSku);
+$sentencia = $conexion->prepare(
+    'INSERT INTO productos (nombre, sku, cantidad, precio)
+     VALUES (:nombre, :sku, :cantidad, :precio)'
+);
 
 registrarEtapa($idSolicitud, 'inicio_insercion', $inicioSolicitud);
 
 try {
-    $parametros = [
+    $sentencia->execute([
         'nombre' => $nombre,
+        'sku' => $sku,
         'cantidad' => (int) $cantidad,
         'precio' => $precio
-    ];
-
-    if ($tieneSku) {
-        $parametros['sku'] = $sku;
-    }
-
-    $sentencia->execute($parametros);
+    ]);
 } catch (PDOException $error) {
     if ((int) $error->getCode() === 23000) {
         header('Location: index.php?estado=sku_duplicado');
