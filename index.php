@@ -2,11 +2,19 @@
 require_once __DIR__ . '/config/conexion.php';
  
 try {
+    $columnas = $conexion
+        ->query('SHOW COLUMNS FROM productos')
+        ->fetchAll(PDO::FETCH_COLUMN);
+
+    $tieneSku = in_array('sku', $columnas, true);
+
+    $skuSelect = $tieneSku ? 'sku,' : '';
+
     $consulta = $conexion->query(
         'SELECT
             id,
             nombre,
-            sku,
+            ' . $skuSelect . '
             cantidad,
             precio,
             fecharegistro
@@ -174,22 +182,24 @@ $estado = $_GET['estado'] ?? '';
                     >
                 </div>
 
-                <div class="campo">
-                    <label for="sku">
-                        Código SKU
-                    </label>
+                <?php if ($tieneSku): ?>
+                    <div class="campo">
+                        <label for="sku">
+                            Código SKU
+                        </label>
 
-                    <input
-                        type="text"
-                        id="sku"
-                        name="sku"
-                        minlength="3"
-                        maxlength="30"
-                        pattern="[A-Za-z0-9-]{3,30}"
-                        placeholder="Ejemplo: CAF-001"
-                        required
-                    >
-                </div>
+                        <input
+                            type="text"
+                            id="sku"
+                            name="sku"
+                            minlength="3"
+                            maxlength="30"
+                            pattern="[A-Za-z0-9-]{3,30}"
+                            placeholder="Ejemplo: CAF-001"
+                            required
+                        >
+                    </div>
+                <?php endif; ?>
 
                 <div class="campo">
                     <label for="precio">
@@ -268,7 +278,9 @@ $estado = $_GET['estado'] ?? '';
                         <tr>
                             <th>ID</th>
                             <th>Producto</th>
-                            <th>SKU</th>
+                            <?php if ($tieneSku): ?>
+                                <th>SKU</th>
+                            <?php endif; ?>
                             <th>Cantidad</th>
                             <th>Precio</th>
                             <th>Estado</th>
@@ -282,7 +294,7 @@ $estado = $_GET['estado'] ?? '';
                         <?php if (count($productos) === 0): ?>
 
                             <tr>
-                                <td colspan="7" class="sin-registros">
+                                <td colspan="<?php echo $tieneSku ? '7' : '6'; ?>" class="sin-registros">
                                     No hay productos registrados.
                                 </td>
                             </tr>
@@ -306,7 +318,7 @@ $estado = $_GET['estado'] ?? '';
                                 trim(
                                     $producto['id'] . ' ' .
                                     $producto['nombre'] . ' ' .
-                                    $producto['sku'] . ' ' .
+                                    ($tieneSku ? $producto['sku'] . ' ' : '') .
                                     $producto['cantidad'] . ' ' .
                                     $estadoLabel . ' ' .
                                     $producto['fecharegistro']
@@ -342,16 +354,17 @@ $estado = $_GET['estado'] ?? '';
                                 </td>
 
                                 <!-- SKU -->
-
-                                <td>
-                                    <?php
-                                    echo htmlspecialchars(
-                                        $producto['sku'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                    );
-                                    ?>
-                                </td>
+                                <?php if ($tieneSku): ?>
+                                    <td>
+                                        <?php
+                                        echo htmlspecialchars(
+                                            $producto['sku'],
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        );
+                                        ?>
+                                    </td>
+                                <?php endif; ?>
 
                                 <!-- CANTIDAD -->
 
@@ -551,7 +564,7 @@ $estado = $_GET['estado'] ?? '';
                 filaVacia.id = 'fila-sin-resultados';
 
                 filaVacia.innerHTML =
-                    '<td colspan="7" class="sin-registros">No se encontraron productos que coincidan con la búsqueda.</td>';
+                    '<td colspan="<?php echo $tieneSku ? '7' : '6'; ?>" class="sin-registros">No se encontraron productos que coincidan con la búsqueda.</td>';
 
                 document.getElementById('tbody-productos').appendChild(
                     filaVacia
