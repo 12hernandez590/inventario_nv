@@ -83,52 +83,6 @@ jobs:
           php-version: '8.2'
           extensions: pdo_mysql
 
-      - name: Migrar campo SKU en InfinityFree
-        env:
-          DB_HOST_HOSTING: ${{ secrets.DB_HOST }}
-          DB_NAME_HOSTING: ${{ secrets.DB_NAME }}
-          DB_USER_HOSTING: ${{ secrets.DB_USER }}
-          DB_PASSWORD_HOSTING: ${{ secrets.DB_PASSWORD }}
-        run: |
-          php <<'PHP'
-          <?php
-
-          $pdo = new PDO(
-              'mysql:host=' . getenv('DB_HOST_HOSTING')
-                  . ';dbname=' . getenv('DB_NAME_HOSTING')
-                  . ';charset=utf8mb4',
-              getenv('DB_USER_HOSTING'),
-              getenv('DB_PASSWORD_HOSTING'),
-              [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-          );
-
-          $columnas = $pdo
-              ->query('SHOW COLUMNS FROM productos')
-              ->fetchAll(PDO::FETCH_COLUMN);
-
-          if (!in_array('sku', $columnas, true)) {
-              $pdo->exec(
-                  'ALTER TABLE productos
-                   ADD COLUMN sku VARCHAR(30) NULL AFTER nombre'
-              );
-              $pdo->exec(
-                  "UPDATE productos
-                   SET sku = CONCAT('SKU-', LPAD(id, 6, '0'))
-                   WHERE sku IS NULL"
-              );
-              $pdo->exec(
-                  'ALTER TABLE productos
-                   MODIFY COLUMN sku VARCHAR(30) NOT NULL'
-              );
-              $pdo->exec(
-                  'ALTER TABLE productos
-                   ADD UNIQUE KEY productos_sku_unique (sku)'
-              );
-          }
-
-          echo "Migracion SKU completada\n";
-          PHP
-
       - name: Crear conexion privada del hosting
         env:
           DB_HOST_HOSTING: ${{ secrets.DB_HOST }}
